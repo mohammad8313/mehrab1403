@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رونویسی فایل صوتی با Gemini</title>
+    <!-- لود Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* تعریف فونت اصلی و fallback‌ها */
+        @font-face {
+            font-family: 'B Nazanin';
+            /* در محیط‌های محلی ویندوز، این فونت به صورت خودکار لود می‌شود. */
+            /* در غیر این صورت، از فونت‌های فارسی استاندارد جایگزین استفاده می‌شود. */
+            src: local('B Nazanin'), local('Nazanin'), local('Vazirmatn');
+        }
+        body {
+            font-family: 'B Nazanin', 'Vazirmatn', sans-serif;
+            background-color: #f7fafc;
+        }
+        .container {
+            max-width: 900px;
+        }
+        /* استایل سفارشی برای دکمه‌ها */
+        .btn-primary {
+            background-color: #4c51bf;
+            color: white;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #667eea;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen flex items-center justify-center bg-gray-100">
+
+    <div class="container mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10 border border-gray-200 w-full">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">رونویسی صوتی با هوش مصنوعی (Gemini)</h1>
+        
+        <!-- پیام‌های وضعیت -->
+        <div id="status-message" class="hidden p-4 rounded-lg text-center font-medium mb-6 transition-opacity duration-300" role="alert"></div>
+
+        <div class="space-y-8">
+            
+            <!-- بخش ۱: آپلود فایل -->
+            <div class="border p-6 rounded-lg bg-indigo-50 shadow-md">
+                <h2 class="text-xl font-semibold text-indigo-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    آپلود فایل صوتی
+                </h2>
+                <form id="upload-form" class="space-y-4">
+                    <input type="file" id="audio-file-input" name="audio_file" accept="audio/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200"/>
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-semibold shadow-md">
+                        شروع رونویسی از فایل آپلود شده
+                    </button>
+                </form>
+            </div>
+
+            <div class="text-center text-lg font-bold text-gray-500">یا</div>
+
+            <!-- بخش ۲: لینک مستقیم -->
+            <div class="border p-6 rounded-lg bg-pink-50 shadow-md">
+                <h2 class="text-xl font-semibold text-pink-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.253 4.253a4.5 4.5 0 01-6.364-6.364l1.414-1.414M12.636 10.064l2.828-2.829m2.829-2.828l-2.829 2.828m-2.828 2.829l-2.829 2.828" />
+                    </svg>
+                    دانلود و رونویسی از لینک
+                </h2>
+                <form id="url-form" class="space-y-4">
+                    <!-- فیلد جدید: نام فایل خروجی -->
+                    <div>
+                        <label for="custom-filename-input" class="block text-sm font-medium text-gray-700 mb-1">
+                            نام فایل خروجی (اختیاری):
+                        </label>
+                        <input type="text" id="custom-filename-input" name="custom_filename" placeholder="مثال: مصاحبه_فنی_اول" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500 transition"/>
+                        <p class="mt-1 text-xs text-gray-500">اگر نامی وارد نشود، از نام موجود در لینک استفاده خواهد شد.</p>
+                    </div>
+
+                    <!-- فیلد لینک -->
+                    <div>
+                         <label for="audio-url-input" class="block text-sm font-medium text-gray-700 mb-1">
+                            لینک مستقیم فایل صوتی (URL):
+                        </label>
+                        <input type="url" id="audio-url-input" name="audio_url" placeholder="https://example.com/audio.mp3" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500 transition"/>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-semibold shadow-md bg-pink-600 hover:bg-pink-700">
+                        شروع رونویسی از لینک
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'info') {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700', 'bg-blue-100', 'text-blue-700');
+            
+            if (type === 'success') {
+                statusDiv.classList.add('bg-green-100', 'text-green-700');
+            } else if (type === 'error') {
+                statusDiv.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                statusDiv.classList.add('bg-blue-100', 'text-blue-700');
+            }
+            statusDiv.innerHTML = message;
+            statusDiv.style.opacity = '1';
+        }
+
+        function clearMessage() {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.style.opacity = '0';
+            setTimeout(() => {
+                statusDiv.classList.add('hidden');
+                statusDiv.innerHTML = '';
+            }, 300);
+        }
+
+        function setFormState(isDisabled) {
+            document.querySelectorAll('button[type="submit"]').forEach(btn => {
+                btn.disabled = isDisabled;
+                btn.textContent = isDisabled ? 'در حال پردازش...' : btn.getAttribute('data-original-text');
+                if (!btn.getAttribute('data-original-text')) {
+                    btn.setAttribute('data-original-text', btn.textContent);
+                }
+                btn.classList.toggle('opacity-50', isDisabled);
+                btn.classList.toggle('cursor-not-allowed', isDisabled);
+            });
+            document.querySelectorAll('input').forEach(input => input.disabled = isDisabled);
+        }
+
+        // --- مدیریت فرم آپلود ---
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearMessage();
+            
+            const fileInput = document.getElementById('audio-file-input');
+            if (fileInput.files.length === 0) {
+                showMessage('لطفاً یک فایل صوتی برای آپلود انتخاب کنید.', 'error');
+                return;
+            }
+
+            setFormState(true);
+            showMessage('فایل در حال آپلود و رونویسی است. لطفاً صبر کنید...', 'info');
+
+            const formData = new FormData();
+            formData.append('audio_file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload_transcribe', {
+                    method: 'POST',
+                    body: formData,
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✅ ${result.message} خروجی در مسیر: ${result.output_folder} ذخیره شد.`, 'success');
+                } else {
+                    showMessage(`❌ خطا در رونویسی: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showMessage('❌ خطای شبکه یا سرور رخ داد.', 'error');
+            } finally {
+                setFormState(false);
+            }
+        });
+
+        // --- مدیریت فرم لینک ---
+        document.getElementById('url-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearMessage();
+            
+            const urlInput = document.getElementById('audio-url-input');
+            const customNameInput = document.getElementById('custom-filename-input');
+            
+            if (!urlInput.value || !urlInput.value.startsWith('http')) {
+                showMessage('لطفاً یک لینک مستقیم معتبر وارد کنید.', 'error');
+                return;
+            }
+
+            setFormState(true);
+            showMessage('فایل در حال دانلود و رونویسی است. لطفاً صبر کنید...', 'info');
+
+            const formData = new FormData();
+            formData.append('audio_url', urlInput.value);
+            formData.append('custom_filename', customNameInput.value.trim()); // اضافه کردن نام فایل سفارشی
+
+            try {
+                const response = await fetch('/url_transcribe', {
+                    method: 'POST',
+                    body: formData,
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✅ ${result.message} خروجی در مسیر: ${result.output_folder} ذخیره شد.`, 'success');
+                } else {
+                    showMessage(`❌ خطا در رونویسی: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showMessage('❌ خطای شبکه یا سرور رخ داد.', 'error');
+            } finally {
+                setFormState(false);
+            }
+        });
+    </script>
+</body>
+</html>
